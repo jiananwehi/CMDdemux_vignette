@@ -1,0 +1,171 @@
+# Vehicle mouse
+
+This dataset is high-quality [@virassamy2023intratumoral] and includes 7,403 cells from 3 mice treated with vehicle. The cells were labelled using TotalSeq<sup>TM</sup> anti-mouse hashtag antibodies. <br>
+
+```{r echo = FALSE}
+load("./data/mouse/vehicle.hash.count.rdata")
+load("./data/mouse/vehicle.gex.count.rdata")
+```
+
+The subset of hash count data is shown below: <br>
+
+```{r}
+vehicle.hash.count[,1:10]
+```
+
+The subset of gene expression data is shown below: <br>
+
+```{r}
+vehicle.gex.count[1:10,1:10]
+```
+
+## Local CLR normalization
+
+The first step of CMDdemux is to normalize the hash count data using a local CLR normalization. <br>
+
+```{r}
+vehicle.clr.norm <- LocalCLRNorm(vehicle.hash.count)
+vehicle.clr.norm[,1:10]
+```
+<br>
+
+The output of `LocalCLRNorm` is a normalized data matrix with rows representing hashtag samples and columns representing cells. Each entry is a normalized value. In addition to downstream demultiplexing, the normalized data can also be used for visualization.
+<br>
+
+## K-medoids clustering
+
+For high-quality data, we recommend that users use the default parameters directly. The number of clusters equal to the number of hashtags is sufficient for clustering, which is 3 clusters for this dataset. <br>
+
+```{r}
+vehicle.kmed.cl <- KmedCluster(vehicle.clr.norm)
+```
+
+We then used a boxplot to check whether 3 clusters are appropriate for this data. <br>
+
+```{r fig.width=10, fig.height=3}
+CheckCLRBoxPlot(vehicle.clr.norm, vehicle.kmed.cl)
+```
+<br>
+
+Each hashtag is highly and uniquely expressed in one cluster, which means that three clusters are reasonable for this dataset. <br>
+
+Next, we calculate the Euclidean distance of all cells to their respective cluster centroids. <br>
+
+```{r}
+vehicle.cl.dist <- EuclideanClusterDist(vehicle.clr.norm, vehicle.kmed.cl)
+```
+
+## Definition of non-core cells
+
+Core cells are defined as cells that are closer to their cluster centroids, while non-core cells are those that are farther away from the cluster centroid. The cut-off between core and non-core cells can be determined using `EuclideanDistPlot`, which visualizes the cut-off based on the quantile of the distribution via the `eu_cut_q` parameter, shown as the red line in the plot. <br>
+
+```{r fig.width=10, fig.height=3}
+EuclideanDistPlot(vehicle.cl.dist, eu_cut_q = c(0.86, 0.91, 0.876))
+```
+<br>
+
+Cells with Euclidean distances larger than the cut-off in the above plot are defined as non-core cells; otherwise, they are core cells. For this dataset, the cut-offs are set at the tails of each distribution. <br>
+
+The cut-offs selected from the plots above are then used to define the non-core cells. <br>
+
+```{r}
+vehicle.noncore <- DefineNonCore(vehicle.cl.dist, vehicle.kmed.cl, eu_cut_q = c(0.86, 0.91, 0.876))
+table(vehicle.noncore)
+```
+<br>
+
+Core cells are labelled by their clusters, and non-core cells are directly labelled as “non-core.” <br>
+
+The definition of core and non-core cells is further examined using `CLRPlot`. <br>
+
+```{r fig.width=12, fig.height=3}
+CLRPlot(vehicle.clr.norm, vehicle.kmed.cl, vehicle.noncore)
+```
+<br>
+
+In the plots above, cluster centroids are shown as cross symbols. Core cells cluster around their centroid, while non-core cells lie at the edges of each cluster.
+<br>
+
+## Label clusters by sample
+
+Each cluster will be labelled with its original sample, and here we use the default medoid-based labelling method. <br>
+
+```{r}
+vehicle.cluster.assign <- LabelClusterHTO(vehicle.clr.norm, vehicle.kmed.cl, vehicle.noncore, label_method = "medoids")
+vehicle.cluster.assign
+```
+<br>
+
+The results show each sample and its corresponding cluster index. For example, cluster 1 corresponds to the mouse1 sample.
+<br>
+
+## Computing the Mahalanobis distance
+
+Using the local CLR-normalized values from `LocalCLRNorm`, the non-core cell classifications from `DefineNonCore`, the k-medoids clustering from `KmedCluster`, and the cluster labelling from `LabelClusterHTO`, the Mahalanobis distance for each single cell can be calculated using `CalculateMD`. <br>
+
+```{r}
+vehicle.md.mat <- CalculateMD(vehicle.clr.norm, vehicle.noncore, vehicle.kmed.cl, vehicle.cluster.assign)
+vehicle.md.mat[,1:10]
+```
+<br>
+
+The output is a Mahalanobis distance matrix with rows representing hashtag samples and columns representing cells. Each entry indicates the Mahalanobis distance of a cell to a given hashtag sample.
+<br>
+
+## Detect outlier cells
+
+Outlier cells, including negatives and doublets, are defined based on the distribution of the minimum Mahalanobis distance across all cells, which can be visualized using `MDDensPlot`. The cut-off in the plot is determined by the `md_cut_q` parameter, which specifies the quantile of the distribution and is shown as the red line. Users are encouraged to adjust the cut-off through the `md_cut_q` parameter. <br>
+
+```{r}
+MDDensPlot(vehicle.md.mat, md_cut_q = 0.91)
+```
+<br>
+
+The assumption is that singlets should be closer to the cluster centroids, while outlier cells should be farther away. In this dataset, the distribution is right-skewed with a long tail, so the cut-off is set at the tail to identify outliers.
+
+Outlier cells are then defined using `AssignOutlierDrop` according to the cut-off selected from the plot.
+
+```{r}
+vehicle.outlier.assign <- AssignOutlierDrop(vehicle.md.mat, md_cut_q = 0.91)
+table(vehicle.outlier.assign)
+```
+<br>
+
+In this step, cells are labelled as either outliers or singlets.
+<br>
+
+## Demultiplexing
+
+The HTO library sizes are used to further distinguish negatives and doublets among the outlier cells. The distribution of HTO library sizes can be visualized using `OutlierHTOPlot`. <br>
+
+```{r}
+OutlierHTOPlot(vehicle.hash.count, vehicle.outlier.assign, num_modes = 4)
+```
+<br>
+
+The possible cut-offs for distinguishing negatives and doublets are shown as red vertical lines, representing the modes and anti-modes of the distribution. The distribution is tri-modal, and the default value of the parameter `num_modes` (the number of modes to detect) is insufficient to capture all modes and anti-modes. Therefore, we set `num_modes` to 4 for this dataset. Users can then select an appropriate cut-off based on the line index. The assumption is that negative cells have smaller HTO library sizes, whereas doublets have larger HTO library sizes. In this dataset, line index 4 is considered an appropriate cut-off, as it corresponds to an HTO library size of approximately $e^6=403$. The HTO library size is the total number of hashtag UMIs per cell, and $e^6$ provides a reasonable threshold for distinguishing negatives from doublets. In contrast, line index 3 corresponds to $e^{5.2}\approx181$, which is too small, while line index 5 corresponds to $e^{7.5}\approx1636$, which is too large. 
+<br>
+
+```{r}
+vehicle.cmddemux.assign <- CMDdemuxClass(vehicle.md.mat, vehicle.hash.count, vehicle.outlier.assign, use_gex_data = TRUE, gex.count = vehicle.gex.count, num_modes = 4, cut_no = 4)
+head(vehicle.cmddemux.assign)
+```
+<br>
+
+Gene expression data are available for this dataset, allowing us to use the Mahalanobis distance from `CalculateMD`, the hashtag count matrix, the outlier classification from `AssignOutlierDrop`, the gene expression data, and the selected HTO library size cut-off to perform demultiplexing.
+<br>
+
+CMDdemux provides four types of outputs: <br>
+`demux_id`: the identity for each cell, determined by the sample with the minimum Mahalanobis distance for that cell. <br>
+`global_class`: classification of each cell as Singlet, Doublet, or Negative. <br>
+`demux_global_class`: singlet cells are labeled with their original sample, while negatives and doublets are labeled accordingly.<br>
+`doublet_class`: similar to `demux_global_class`, but doublets are labeled with their sample of origin. This is particularly useful for combined-hashtag experiments. <br>
+
+```{r}
+table(vehicle.cmddemux.assign$demux_global_class)
+```
+<br>
+
+The output above shows the number of cells demultiplexed into each category.
+<br>
+

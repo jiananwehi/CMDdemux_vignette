@@ -1,0 +1,735 @@
+{
+    "sources": [
+        {
+            "author": [
+                {
+                    "family": "Stoeckius",
+                    "given": "Marlon"
+                },
+                {
+                    "family": "Zheng",
+                    "given": "Shiwei"
+                },
+                {
+                    "family": "Houck-Loomis",
+                    "given": "Brian"
+                },
+                {
+                    "family": "Hao",
+                    "given": "Stephanie"
+                },
+                {
+                    "family": "Yeung",
+                    "given": "Bertrand Z"
+                },
+                {
+                    "family": "Mauck",
+                    "given": "William M"
+                },
+                {
+                    "family": "Smibert",
+                    "given": "Peter"
+                },
+                {
+                    "family": "Satija",
+                    "given": "Rahul"
+                }
+            ],
+            "container-title": "Genome biology",
+            "id": "stoeckius2018cell",
+            "issued": {
+                "date-parts": [
+                    [
+                        2018
+                    ]
+                ]
+            },
+            "page": "1-12",
+            "publisher": "Springer",
+            "title": "Cell hashing with barcoded antibodies enables multiplexing and doublet detection for single cell genomics",
+            "type": "article-journal",
+            "volume": "19"
+        },
+        {
+            "author": [
+                {
+                    "family": "McGinnis",
+                    "given": "Christopher S"
+                },
+                {
+                    "family": "Patterson",
+                    "given": "David M"
+                },
+                {
+                    "family": "Winkler",
+                    "given": "Juliane"
+                },
+                {
+                    "family": "Conrad",
+                    "given": "Daniel N"
+                },
+                {
+                    "family": "Hein",
+                    "given": "Marco Y"
+                },
+                {
+                    "family": "Srivastava",
+                    "given": "Vasudha"
+                },
+                {
+                    "family": "Hu",
+                    "given": "Jennifer L"
+                },
+                {
+                    "family": "Murrow",
+                    "given": "Lyndsay M"
+                },
+                {
+                    "family": "Weissman",
+                    "given": "Jonathan S"
+                },
+                {
+                    "family": "Werb",
+                    "given": "Zena"
+                },
+                {
+                    "literal": "others"
+                }
+            ],
+            "container-title": "Nature methods",
+            "id": "mcginnis2019multi",
+            "issue": "7",
+            "issued": {
+                "date-parts": [
+                    [
+                        2019
+                    ]
+                ]
+            },
+            "page": "619-626",
+            "publisher": "Nature Publishing Group US New York",
+            "title": "MULTI-seq: Sample multiplexing for single-cell RNA sequencing using lipid-tagged indices",
+            "title-short": "MULTI-seq",
+            "type": "article-journal",
+            "volume": "16"
+        },
+        {
+            "author": [
+                {
+                    "family": "Guo",
+                    "given": "Chuner"
+                },
+                {
+                    "family": "Kong",
+                    "given": "Wenjun"
+                },
+                {
+                    "family": "Kamimoto",
+                    "given": "Kenji"
+                },
+                {
+                    "family": "Rivera-Gonzalez",
+                    "given": "Guillermo C"
+                },
+                {
+                    "family": "Yang",
+                    "given": "Xue"
+                },
+                {
+                    "family": "Kirita",
+                    "given": "Yuhei"
+                },
+                {
+                    "family": "Morris",
+                    "given": "Samantha A"
+                }
+            ],
+            "container-title": "Genome biology",
+            "id": "guo2019celltag",
+            "issue": "1",
+            "issued": {
+                "date-parts": [
+                    [
+                        2019
+                    ]
+                ]
+            },
+            "page": "90",
+            "publisher": "Springer",
+            "title": "CellTag indexing: Genetic barcode-based sample multiplexing for single-cell genomics",
+            "title-short": "CellTag indexing",
+            "type": "article-journal",
+            "volume": "20"
+        },
+        {
+            "author": [
+                {
+                    "family": "Gaublomme",
+                    "given": "Jellert T"
+                },
+                {
+                    "family": "Li",
+                    "given": "Bo"
+                },
+                {
+                    "family": "McCabe",
+                    "given": "Cristin"
+                },
+                {
+                    "family": "Knecht",
+                    "given": "Abigail"
+                },
+                {
+                    "family": "Yang",
+                    "given": "Yiming"
+                },
+                {
+                    "family": "Drokhlyansky",
+                    "given": "Eugene"
+                },
+                {
+                    "family": "Van Wittenberghe",
+                    "given": "Nicholas"
+                },
+                {
+                    "family": "Waldman",
+                    "given": "Julia"
+                },
+                {
+                    "family": "Dionne",
+                    "given": "Danielle"
+                },
+                {
+                    "family": "Nguyen",
+                    "given": "Lan"
+                },
+                {
+                    "literal": "others"
+                }
+            ],
+            "container-title": "Nature communications",
+            "id": "gaublomme2019nuclei",
+            "issue": "1",
+            "issued": {
+                "date-parts": [
+                    [
+                        2019
+                    ]
+                ]
+            },
+            "page": "2907",
+            "publisher": "Nature Publishing Group UK London",
+            "title": "Nuclei multiplexing with barcoded antibodies for single-nucleus genomics",
+            "type": "article-journal",
+            "volume": "10"
+        },
+        {
+            "author": [
+                {
+                    "family": "Howitt",
+                    "given": "George"
+                },
+                {
+                    "family": "Feng",
+                    "given": "Yuzhou"
+                },
+                {
+                    "family": "Tobar",
+                    "given": "Lucas"
+                },
+                {
+                    "family": "Vassiliadis",
+                    "given": "Dane"
+                },
+                {
+                    "family": "Hickey",
+                    "given": "Peter"
+                },
+                {
+                    "family": "Dawson",
+                    "given": "Mark A"
+                },
+                {
+                    "family": "Ranganathan",
+                    "given": "Sarath"
+                },
+                {
+                    "family": "Shanthikumar",
+                    "given": "Shivanthan"
+                },
+                {
+                    "family": "Neeland",
+                    "given": "Melanie"
+                },
+                {
+                    "family": "Maksimovic",
+                    "given": "Jovana"
+                },
+                {
+                    "literal": "others"
+                }
+            ],
+            "container-title": "NAR Genomics and Bioinformatics",
+            "id": "howitt2023benchmarking",
+            "issue": "4",
+            "issued": {
+                "date-parts": [
+                    [
+                        2023
+                    ]
+                ]
+            },
+            "page": "lqad086",
+            "publisher": "Oxford University Press",
+            "title": "Benchmarking single-cell hashtag oligo demultiplexing methods",
+            "type": "article-journal",
+            "volume": "5"
+        },
+        {
+            "author": [
+                {
+                    "family": "Virassamy",
+                    "given": "Balaji"
+                },
+                {
+                    "family": "Caramia",
+                    "given": "Franco"
+                },
+                {
+                    "family": "Savas",
+                    "given": "Peter"
+                },
+                {
+                    "family": "Sant",
+                    "given": "Sneha"
+                },
+                {
+                    "family": "Wang",
+                    "given": "Jianan"
+                },
+                {
+                    "family": "Christo",
+                    "given": "Susan N"
+                },
+                {
+                    "family": "Byrne",
+                    "given": "Ann"
+                },
+                {
+                    "family": "Clarke",
+                    "given": "Kylie"
+                },
+                {
+                    "family": "Brown",
+                    "given": "Emmaline"
+                },
+                {
+                    "family": "Teo",
+                    "given": "Zhi Ling"
+                },
+                {
+                    "literal": "others"
+                }
+            ],
+            "container-title": "Cancer Cell",
+            "id": "virassamy2023intratumoral",
+            "issue": "3",
+            "issued": {
+                "date-parts": [
+                    [
+                        2023
+                    ]
+                ]
+            },
+            "page": "585-601",
+            "publisher": "Elsevier",
+            "title": "Intratumoral CD8+ t cells with a tissue-resident memory phenotype mediate local immunity and immune checkpoint responses in breast cancer",
+            "type": "article-journal",
+            "volume": "41"
+        },
+        {
+            "author": [
+                {
+                    "family": "Hippen",
+                    "given": "Ariel A"
+                },
+                {
+                    "family": "Omran",
+                    "given": "Dalia K"
+                },
+                {
+                    "family": "Weber",
+                    "given": "Lukas M"
+                },
+                {
+                    "family": "Jung",
+                    "given": "Euihye"
+                },
+                {
+                    "family": "Drapkin",
+                    "given": "Ronny"
+                },
+                {
+                    "family": "Doherty",
+                    "given": "Jennifer A"
+                },
+                {
+                    "family": "Hicks",
+                    "given": "Stephanie C"
+                },
+                {
+                    "family": "Greene",
+                    "given": "Casey S"
+                }
+            ],
+            "container-title": "Genome biology",
+            "id": "hippen2023performance",
+            "issue": "1",
+            "issued": {
+                "date-parts": [
+                    [
+                        2023
+                    ]
+                ]
+            },
+            "page": "239",
+            "publisher": "Springer",
+            "title": "Performance of computational algorithms to deconvolve heterogeneous bulk ovarian tumor tissue depends on experimental factors",
+            "type": "article-journal",
+            "volume": "24"
+        },
+        {
+            "author": [
+                {
+                    "family": "Brown",
+                    "given": "Daniel V"
+                },
+                {
+                    "family": "Anttila",
+                    "given": "Casey JA"
+                },
+                {
+                    "family": "Ling",
+                    "given": "Ling"
+                },
+                {
+                    "family": "Grave",
+                    "given": "Patrick"
+                },
+                {
+                    "family": "Baldwin",
+                    "given": "Tracey M"
+                },
+                {
+                    "family": "Munnings",
+                    "given": "Ryan"
+                },
+                {
+                    "family": "Farchione",
+                    "given": "Anthony J"
+                },
+                {
+                    "family": "Bryant",
+                    "given": "Vanessa L"
+                },
+                {
+                    "family": "Dunstone",
+                    "given": "Amelia"
+                },
+                {
+                    "family": "Biben",
+                    "given": "Christine"
+                },
+                {
+                    "literal": "others"
+                }
+            ],
+            "container-title": "Genomics",
+            "id": "brown2024risk",
+            "issue": "2",
+            "issued": {
+                "date-parts": [
+                    [
+                        2024
+                    ]
+                ]
+            },
+            "page": "110793",
+            "publisher": "Elsevier",
+            "title": "A risk-reward examination of sample multiplexing reagents for single cell RNA-seq",
+            "type": "article-journal",
+            "volume": "116"
+        },
+        {
+            "URL": "https://www.R-project.org/",
+            "author": [
+                {
+                    "literal": "R Core Team"
+                }
+            ],
+            "id": "R-base",
+            "issued": {
+                "date-parts": [
+                    [
+                        2025
+                    ]
+                ]
+            },
+            "publisher": "R Foundation for Statistical Computing",
+            "publisher-place": "Vienna, Austria",
+            "title": "R: A language and environment for statistical computing",
+            "title-short": "R",
+            "type": "book"
+        },
+        {
+            "URL": "https://github.com/rstudio/bookdown",
+            "author": [
+                {
+                    "family": "Xie",
+                    "given": "Yihui"
+                }
+            ],
+            "id": "R-bookdown",
+            "issued": {
+                "date-parts": [
+                    [
+                        2025
+                    ]
+                ]
+            },
+            "note": "R package version 0.44",
+            "title": "Bookdown: Authoring books and technical documents with r markdown",
+            "title-short": "Bookdown",
+            "type": "book"
+        },
+        {
+            "URL": "https://yihui.org/knitr/",
+            "author": [
+                {
+                    "family": "Xie",
+                    "given": "Yihui"
+                }
+            ],
+            "id": "R-knitr",
+            "issued": {
+                "date-parts": [
+                    [
+                        2025
+                    ]
+                ]
+            },
+            "note": "R package version 1.50",
+            "title": "Knitr: A general-purpose package for dynamic report generation in r",
+            "title-short": "Knitr",
+            "type": "book"
+        },
+        {
+            "URL": "https://github.com/rstudio/rmarkdown",
+            "author": [
+                {
+                    "family": "Allaire",
+                    "given": "JJ"
+                },
+                {
+                    "family": "Xie",
+                    "given": "Yihui"
+                },
+                {
+                    "family": "Dervieux",
+                    "given": "Christophe"
+                },
+                {
+                    "family": "McPherson",
+                    "given": "Jonathan"
+                },
+                {
+                    "family": "Luraschi",
+                    "given": "Javier"
+                },
+                {
+                    "family": "Ushey",
+                    "given": "Kevin"
+                },
+                {
+                    "family": "Atkins",
+                    "given": "Aron"
+                },
+                {
+                    "family": "Wickham",
+                    "given": "Hadley"
+                },
+                {
+                    "family": "Cheng",
+                    "given": "Joe"
+                },
+                {
+                    "family": "Chang",
+                    "given": "Winston"
+                },
+                {
+                    "family": "Iannone",
+                    "given": "Richard"
+                }
+            ],
+            "id": "R-rmarkdown",
+            "issued": {
+                "date-parts": [
+                    [
+                        2024
+                    ]
+                ]
+            },
+            "note": "R package version 2.29",
+            "title": "Rmarkdown: Dynamic documents for r",
+            "title-short": "Rmarkdown",
+            "type": "book"
+        },
+        {
+            "ISBN": "978-1138700109",
+            "URL": "https://bookdown.org/yihui/bookdown",
+            "author": [
+                {
+                    "family": "Xie",
+                    "given": "Yihui"
+                }
+            ],
+            "id": "bookdown2016",
+            "issued": {
+                "date-parts": [
+                    [
+                        2016
+                    ]
+                ]
+            },
+            "publisher": "Chapman; Hall/CRC",
+            "publisher-place": "Boca Raton, Florida",
+            "title": "Bookdown: Authoring books and technical documents with R markdown",
+            "title-short": "Bookdown",
+            "type": "book"
+        },
+        {
+            "URL": "https://yihui.org/knitr/",
+            "author": [
+                {
+                    "family": "Xie",
+                    "given": "Yihui"
+                }
+            ],
+            "edition": "2nd",
+            "id": "knitr2015",
+            "issued": {
+                "date-parts": [
+                    [
+                        2015
+                    ]
+                ]
+            },
+            "note": "ISBN 978-1498716963",
+            "publisher": "Chapman; Hall/CRC",
+            "publisher-place": "Boca Raton, Florida",
+            "title": "Dynamic documents with R and knitr",
+            "type": "book"
+        },
+        {
+            "author": [
+                {
+                    "family": "Xie",
+                    "given": "Yihui"
+                }
+            ],
+            "container-title": "Implementing reproducible computational research",
+            "editor": [
+                {
+                    "family": "Stodden",
+                    "given": "Victoria"
+                },
+                {
+                    "family": "Leisch",
+                    "given": "Friedrich"
+                },
+                {
+                    "family": "Peng",
+                    "given": "Roger D."
+                }
+            ],
+            "id": "knitr2014",
+            "issued": {
+                "date-parts": [
+                    [
+                        2014
+                    ]
+                ]
+            },
+            "note": "ISBN 978-1466561595",
+            "publisher": "Chapman; Hall/CRC",
+            "title": "Knitr: A comprehensive tool for reproducible research in R",
+            "title-short": "Knitr",
+            "type": "chapter"
+        },
+        {
+            "ISBN": "9781138359338",
+            "URL": "https://bookdown.org/yihui/rmarkdown",
+            "author": [
+                {
+                    "family": "Xie",
+                    "given": "Yihui"
+                },
+                {
+                    "family": "Allaire",
+                    "given": "J. J."
+                },
+                {
+                    "family": "Grolemund",
+                    "given": "Garrett"
+                }
+            ],
+            "id": "rmarkdown2018",
+            "issued": {
+                "date-parts": [
+                    [
+                        2018
+                    ]
+                ]
+            },
+            "publisher": "Chapman; Hall/CRC",
+            "publisher-place": "Boca Raton, Florida",
+            "title": "R markdown: The definitive guide",
+            "title-short": "R markdown",
+            "type": "book"
+        },
+        {
+            "ISBN": "9780367563837",
+            "URL": "https://bookdown.org/yihui/rmarkdown-cookbook",
+            "author": [
+                {
+                    "family": "Xie",
+                    "given": "Yihui"
+                },
+                {
+                    "family": "Dervieux",
+                    "given": "Christophe"
+                },
+                {
+                    "family": "Riederer",
+                    "given": "Emily"
+                }
+            ],
+            "id": "rmarkdown2020",
+            "issued": {
+                "date-parts": [
+                    [
+                        2020
+                    ]
+                ]
+            },
+            "publisher": "Chapman; Hall/CRC",
+            "publisher-place": "Boca Raton, Florida",
+            "title": "R markdown cookbook",
+            "type": "book"
+        }
+    ],
+    "project_biblios": [
+        "book.bib",
+        "packages.bib"
+    ]
+}

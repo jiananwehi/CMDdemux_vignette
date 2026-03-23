@@ -1,0 +1,175 @@
+# BAL
+
+This dataset is high-quality [@howitt2023benchmarking] and includes 24,804 cells from 8 pediatric bronchoalveolar lavage (BAL) fluid donors. Cells were labelled using TotalSeq-A antibodies. Only Batch 1 data is shown here. The gene expression data are not available. <br>
+
+```{r echo = FALSE}
+load("./data/BAL/balb1.hash.count.rdata")
+load("./data/BAL/balb1.kmed.cl.rdata")
+```
+
+The subset of hash count data is shown below: <br>
+
+```{r}
+balb1.hash.count[,1:10]
+```
+
+## Local CLR normalization
+
+The first step of CMDdemux is to normalize the hash count data using a local CLR normalization. <br>
+
+```{r}
+balb1.clr.norm <- LocalCLRNorm(balb1.hash.count)
+balb1.clr.norm[,1:10]
+```
+<br>
+
+The output of `LocalCLRNorm` is a normalized data matrix with rows representing hashtag samples and columns representing cells. Each entry is a normalized value. 
+<br>
+
+## K-medoids clustering
+
+For high-quality data, we recommend that users use the default parameters directly. The number of clusters equal to the number of hashtags is sufficient for clustering, which is 8 clusters for this dataset. <br>
+
+```{r eval = FALSE}
+balb1.kmed.cl <- KmedCluster(balb1.clr.norm)
+```
+
+We then used a boxplot to check whether 8 clusters are appropriate for this data. <br>
+
+```{r fig.width=10, fig.height=6}
+CheckCLRBoxPlot(balb1.clr.norm, balb1.kmed.cl)
+```
+<br>
+
+It is quite apparent that each hashtag is uniquely and highly expressed in a single cluster. Therefore, 8 clusters are sufficient for this dataset.
+<br>
+
+Next, we calculate the Euclidean distance of all cells to their respective cluster centroids. <br>
+
+```{r}
+balb1.cl.dist <- EuclideanClusterDist(balb1.clr.norm, balb1.kmed.cl)
+```
+
+## Definition of non-core cells
+
+The distribution of these distances is then examined using `EuclideanDistPlot`. The cut-off for each cluster is determined by the `eu_cut_q` parameter, which represents the quantile of the distribution. We recommend that users select a value in the tail of the distribution and adjust the parameter by visualizing the red line in each plot. <br>
+
+```{r fig.width=10, fig.height=8}
+EuclideanDistPlot(balb1.cl.dist, eu_cut_q = c(0.79, 0.85, 0.81, 0.78, 0.83, 0.89, 0.84, 0.84))
+```
+<br>
+
+The Euclidean distances within each cluster are bimodally distributed. The peak with smaller distances corresponds to core cells, which are closer to the cluster centroid, while the peak with larger distances corresponds to non-core cells, which are further away. The cut-off for each cluster is chosen at the anti-mode of the distribution.
+<br>
+
+The non-core cells are defined by the `DefineNonCore` function, using the Euclidean distance output from `EuclideanClusterDist`, the k-medoids clustering output from `KmedCluster`, and the cut-offs examined from `EuclideanDistPlot`. <br>
+
+```{r}
+balb1.noncore <- DefineNonCore(balb1.cl.dist, balb1.kmed.cl, eu_cut_q = c(0.79, 0.85, 0.81, 0.78, 0.83, 0.89, 0.84, 0.84))
+table(balb1.noncore)
+```
+<br>
+
+Core cells are labelled according to their cluster, while non-core cells are labelled as “non-core.” <br>
+
+The classified core and non-core cells are then examined using `CLRPlot`. <br>
+
+```{r fig.width=12, fig.height=9}
+CLRPlot(balb1.clr.norm, balb1.kmed.cl, balb1.noncore)
+```
+<br>
+
+The plots above show pairwise CLR-normalized values within each cell. The cluster centroids are indicated by black cross symbols. In these plots, non-core cells are located farther from their cluster centroids, while core cells are closer, as expected.
+<br>
+
+## Label clusters by sample
+
+For each cluster, its sample of origin can be assigned using `LabelClusterHTO` with CLR-normalized values from `LocalCLRNorm`, k-medoids clustering from `KmedCluster`, and non-core cells from `DefineNonCore`. Generally, the default value of the `label_method` parameter works for most datasets. If it does not, the alternative value "expression" is recommended. <br>
+
+```{r}
+balb1.cluster.assign <- LabelClusterHTO(balb1.clr.norm, balb1.kmed.cl, balb1.noncore, label_method = "medoids")
+balb1.cluster.assign
+```
+<br>
+
+The output shows each hashtag sample and its corresponding cluster index.
+<br>
+
+## Computing the Mahalanobis distance
+
+The Mahalanobis distance for each single cell can be calculated via `CalculateMD`.
+
+```{r}
+balb1.md.mat <- CalculateMD(balb1.clr.norm, balb1.noncore, balb1.kmed.cl, balb1.cluster.assign)
+balb1.md.mat[,1:10]
+```
+<br>
+
+The output is a Mahalanobis distance matrix. Each row of the matrix represents a hashtag sample, and each column represents a cell. Each entry of the matrix represents the Mahalanobis distance of the cell to the sample.
+<br>
+
+## Detect outlier cells
+
+Outlier cells are negatives and doublets. They are identified based on the distribution of the minimum Mahalanobis distance across all cells, which can be visualized using `MDDensPlot`. The cut-off is determined by the `md_cut_q` parameter, representing the quantile of the distribution. The red line in the plot indicates the cut-off. We recommend that users adjust the `md_cut_q` parameter to find an optimal cut-off between singlets and outliers. <br>
+
+```{r}
+MDDensPlot(balb1.md.mat, md_cut_q = 0.84)
+```
+<br>
+
+The Mahalanobis distances are clearly bimodally distributed. The peak with smaller Mahalanobis distances corresponds to singlets, while the peak with larger distances corresponds to outlier cells. The cut-off should be set at the anti-mode of this distribution.
+
+The selected cut-off can then be used to define outlier cells via `AssignOutlierDrop`.
+
+```{r}
+balb1.outlier.assign <- AssignOutlierDrop(balb1.md.mat, md_cut_q = 0.84)
+table(balb1.outlier.assign)
+```
+<br>
+ 
+The output of `AssignOutlierDrop` assigns each cell as either "Outlier" or "Singlet"."
+<br>
+
+## Demultiplexing
+
+The HTO library sizes are used to further distinguish negatives and doublets within the outlier cells. The distribution of HTO library sizes can be visualized using `OutlierHTOPlot`. The library sizes are generally multimodally distributed, and the `num_modes` parameter specifies the number of modes in the distribution. <br>
+
+```{r}
+OutlierHTOPlot(balb1.hash.count, balb1.outlier.assign, num_modes = 4)
+```
+<br>
+
+In this dataset, the HTO library sizes for outlier cells are bimodally distributed. The mode with smaller library sizes corresponds to potential negatives, while the mode with larger library sizes corresponds to potential doublets. The red lines represent the modes and anti-modes of the distribution. The red line with index 4 is an appropriate cut-off for distinguishing negatives and doublets among the outlier cells.
+<br>
+
+```{r}
+balb1.cmddemux.assign <- CMDdemuxClass(balb1.md.mat, balb1.hash.count, balb1.outlier.assign, num_modes = 4, cut_no = 4)
+head(balb1.cmddemux.assign)
+```
+<br>
+
+Since gene expression data is not available for this dataset, only cell hashing data is used for demultiplexing. The `num_modes` parameter can be determined using `OutlierHTOPlot`, and the `cut_no` parameter is selected based on the index of the appropriate red line in the plot.
+<br>
+
+CMDdemux provides four types of outputs: <br>
+`demux_id`: the identity for each cell, determined by the sample with the minimum Mahalanobis distance for that cell. <br>
+`global_class`: classification of each cell as Singlet, Doublet, or Negative. <br>
+`demux_global_class`: singlet cells are labeled with their original sample, while negatives and doublets are labeled accordingly.<br>
+`doublet_class`: similar to `demux_global_class`, but doublets are labeled with their sample of origin. This is particularly useful for combined-hashtag experiments. 
+<br>
+
+```{r}
+table(balb1.cmddemux.assign$demux_global_class)
+```
+<br>
+
+The output above shows the number of cells demultiplexed into each category.
+<br>
+
+
+
+
+
+
+
+

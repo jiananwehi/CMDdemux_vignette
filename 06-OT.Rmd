@@ -1,0 +1,170 @@
+# OT
+
+This dataset is low-quality [@hippen2023performance] and includes 9,405 cells from high-grade serous ovarian carcinoma (HGSOC) patients. Batch 2 data is used here, which includes four donors. The cells were labelled using TotalSeq<sup>TM</sup>-B anti-human hashtag antibodies. The low quality is caused by the excessively strong signals from OT-G. <br>
+
+```{r echo = FALSE}
+load("./data/OT/otb2.hash.count.rdata")
+load("./data/OT/otb2.gex.count.rdata")
+```
+
+The subset of hash count data is shown below: <br>
+
+```{r}
+otb2.hash.count[,1:10]
+```
+
+The subset of gene expression data is shown below: <br>
+
+```{r}
+otb2.gex.count[1:10,1:10]
+```
+
+## Local CLR normalization
+
+The first step of CMDdemux is to normalize the hash count data using a local CLR normalization. <br>
+
+```{r}
+otb2.clr.norm <- LocalCLRNorm(otb2.hash.count)
+otb2.clr.norm[,1:10]
+```
+<br>
+
+The output of `LocalCLRNorm` is a normalized data matrix with rows representing hashtag samples and columns representing cells. Each entry is a normalized value. 
+<br>
+
+## K-medoids clustering
+
+The local CLR-normalized values are used here for K-medoids clustering. Since this dataset has four samples, the default parameters are applied, which divides the cells into four clusters. <br>
+
+```{r}
+otb2.kmed.cl <- KmedCluster(otb2.clr.norm) 
+```
+
+A boxplot is then used to check whether four clusters are appropriate for this dataset. <br>
+
+```{r fig.width=10, fig.height=6}
+CheckCLRBoxPlot(otb2.clr.norm, otb2.kmed.cl)
+```
+<br>
+
+The box plot shows that each hashtag sample is highly and uniquely expressed in one cluster, indicating that four clusters are ideal for this dataset.
+<br>
+
+Next, the Euclidean distance between cells and their corresponding cluster centroid within each cluster is calculated using `EuclideanClusterDist`. <br>
+
+```{r}
+otb2.cl.dist <- EuclideanClusterDist(otb2.clr.norm, otb2.kmed.cl)
+```
+
+## Definition of non-core cells
+
+Core cells are defined as cells that are closer to their cluster centroids, while non-core cells are those that are farther away from the cluster centroid. The cut-off between core and non-core cells can be determined using `EuclideanDistPlot`, which visualizes the cut-off based on the quantile of the distribution via the `eu_cut_q` parameter, shown as the red line in the plot. <br>
+
+```{r fig.width=10, fig.height=6}
+EuclideanDistPlot(otb2.cl.dist)
+```
+<br>
+
+We use the default value to set the cut-offs for non-core cells, which is the 0.9 quantile of the distribution. From the plot, the cut-off for each cluster is located at the tail of the distribution. Cells with Euclidean distances larger than the cut-off are defined as non-core cells, and the others are core cells.
+
+Core and non-core cells are then classified using `DefineNonCore`, applying the default parameter selected from the above plot. <br>
+
+```{r}
+otb2.noncore <- DefineNonCore(otb2.cl.dist, otb2.kmed.cl)
+table(otb2.noncore)
+```
+<br>
+
+Core cells are labelled by their clusters, and non-core cells are directly labelled as “non-core.” <br>
+
+The definition of core and non-core cells is further examined using `CLRPlot`. <br>
+
+```{r fig.width=12, fig.height=6}
+CLRPlot(otb2.clr.norm, otb2.kmed.cl, otb2.noncore)
+```
+<br>
+
+The pairwise local CLR-normalized values are shown in the plots above. The cluster centroids are indicated by cross signs. It is clear that core cells cluster around the centroids, whereas non-core cells lie at the edges of the clusters.
+<br>
+
+## Label clusters by sample
+
+Each cluster will be labelled with its original sample, and here we use the default medoid-based labelling method. <br>
+
+```{r}
+otb2.cluster.assign <- LabelClusterHTO(otb2.clr.norm, otb2.kmed.cl, otb2.noncore, label_method = "medoids")
+otb2.cluster.assign
+```
+<br>
+
+The results show each sample and its corresponding cluster index. For example, cluster 1 corresponds to the OT-F sample.
+<br>
+
+## Computing the Mahalanobis distance
+
+Using the local CLR-normalized values from `LocalCLRNorm`, the non-core cell classifications from `DefineNonCore`, the k-medoids clustering from `KmedCluster`, and the cluster labelling from `LabelClusterHTO`, the Mahalanobis distance for each single cell can be calculated using `CalculateMD`. <br>
+
+```{r}
+otb2.md.mat <- CalculateMD(otb2.clr.norm, otb2.noncore, otb2.kmed.cl, otb2.cluster.assign)
+otb2.md.mat[,1:10]
+```
+<br>
+
+The output is a Mahalanobis distance matrix with rows representing hashtag samples and columns representing cells. Each entry indicates the Mahalanobis distance of a cell to a given hashtag sample.
+<br>
+
+## Detect outlier cells
+
+Outlier cells, including negatives and doublets, are defined based on the distribution of the minimum Mahalanobis distance across all cells, which can be visualized using `MDDensPlot`. The cut-off in this dataset is determined using the `md_auto` parameter. When `md_auto` is set to TRUE, the cut-off is defined as the 0.975 quantile of a chi-square distribution, because the Mahalanobis distance is assumed to follow a chi-square distribution. <br>
+
+```{r}
+MDDensPlot(otb2.md.mat, md_auto = TRUE)
+```
+<br>
+
+The distribution of Mahalanobis distance is right-skewed. The cut-off to select outlier cells is defined by the default parameter of `md_auto`. The cut-off is set at the tail of the distribution. Cells with Mahalanobis distance larger than the cut-off will be defined as outliers, and others are defined as singlets. 
+<br>
+
+Outlier cells are then defined using `AssignOutlierDrop` according to the cut-off selected from the plot. <br>
+
+```{r}
+otb2.outlier.assign <- AssignOutlierDrop(otb2.md.mat, md_auto = TRUE)
+table(otb2.outlier.assign)
+```
+<br>
+
+In this step, cells are labelled as either outliers or singlets.
+<br>
+
+## Demultiplexing
+
+The HTO library sizes are used to further distinguish negatives and doublets among the outlier cells. The distribution of HTO library sizes can be visualized using `OutlierHTOPlot`. The possible cut-offs corresponding to the modes and anti-modes are shown as red lines in the plot. <br>
+
+```{r}
+OutlierHTOPlot(otb2.hash.count, otb2.outlier.assign, num_modes = 9)
+```
+<br>
+
+The distribution of HTO library sizes is not classically bimodal. Different values of the parameter `num_modes` have been tested on the data, and line index 10 is an appropriate cut-off to distinguish negatives and doublets. The HTO library size (total hashtag counts per cell) at line index 10 is approximately $e^{5.8}\approx330$, which is a reasonable cut-off. <br>
+
+In the final step of demultiplexing, the Mahalanobis distance from `CalculateMD`, the original hashtag count matrix, the outlier classifications from `AssignOutlierDrop`, the gene expression data, and the selected HTO library size cut-off from the above plot are applied. <br>
+
+```{r}
+otb2.cmddemux.assign <- CMDdemuxClass(otb2.md.mat, otb2.hash.count, otb2.outlier.assign, use_gex_data = TRUE, gex.count = otb2.gex.count, num_modes = 9, cut_no = 10)
+head(otb2.cmddemux.assign)
+```
+<br>
+
+CMDdemux provides four types of outputs: <br>
+`demux_id`: the identity for each cell, determined by the sample with the minimum Mahalanobis distance for that cell. <br>
+`global_class`: classification of each cell as Singlet, Doublet, or Negative. <br>
+`demux_global_class`: singlet cells are labeled with their original sample, while negatives and doublets are labeled accordingly.<br>
+`doublet_class`: similar to `demux_global_class`, but doublets are labeled with their sample of origin. This is particularly useful for combined-hashtag experiments. <br>
+
+```{r}
+table(otb2.cmddemux.assign$demux_global_class)
+```
+<br>
+
+The output above shows the number of cells demultiplexed into each category.
+<br>

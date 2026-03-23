@@ -1,0 +1,27 @@
+{
+    "id": "99329E69",
+    "path": "/vast/projects/BC_TILS/CMDdemux/scripts/vignette/index.Rmd",
+    "project_path": "index.Rmd",
+    "type": "r_markdown",
+    "hash": "0",
+    "contents": "",
+    "dirty": false,
+    "created": 1761540145365.0,
+    "source_on_save": false,
+    "relative_order": 1,
+    "properties": {
+        "source_window_id": "",
+        "Source": "Source",
+        "cursorPosition": "16,17",
+        "scrollLine": "0",
+        "last_setup_crc32": "45c343ea304830e8"
+    },
+    "folds": "",
+    "lastKnownWriteTime": 1761799824,
+    "encoding": "UTF-8",
+    "collab_server": "",
+    "source_window": "",
+    "last_content_update": 1761799827508,
+    "read_only": false,
+    "read_only_alternatives": []
+}

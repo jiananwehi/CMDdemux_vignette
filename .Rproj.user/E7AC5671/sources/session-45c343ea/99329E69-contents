@@ -1,0 +1,28 @@
+--- 
+title: "CMDdemux: an efficient single cell demultiplexing method"
+author: "Jianan Wang"
+date: "`r Sys.Date()`"
+site: bookdown::bookdown_site
+documentclass: book
+bibliography: [book.bib, packages.bib]
+description: |
+  This is a tutorial of CMDdemux.
+link-citations: yes
+github-repo: rstudio/bookdown-demo
+---
+
+```{r setup, include = FALSE}
+library(knitr)
+library(kableExtra)
+library(tidyverse)
+```
+
+# Preface {-}
+
+Multiplexing technology is widely used in single-cell experiments. It involves labeling cells from different samples with chemical tags, such as antibody-based tags [@stoeckius2018cell], lipid [@mcginnis2019multi] or cholesterol tags [@mcginnis2019multi], or fluorescent proteins [@guo2019celltag]. After labeling, cells from different samples are pooled together for sequencing. During downstream analysis, the abundance of these tags (often called hashtags) is used to determine the sample of origin for each single cell. Multiplexing has several advantages. It increases sample throughput and the number of cells that can be profiled in a single sequencing run. It also reduces batch effects and lowers experimental costs. In addition, this experimental approach is generally more robust for detecting doublets compared to methods based solely on transcriptomic features. However, multiplexing can sometimes result in low-quality data that cannot be effectively demultiplexed by many existing computational methods. Our method, CMDdemux, is designed to demultiplex both high-quality and low-quality multiplexed datasets with high accuracy and efficiency. In this tutorial, we demonstrate the use of CMDdemux on both types of data. <br>
+
+![](./figures/Graphical_abstract.png){width=100%}
+
+
+
+

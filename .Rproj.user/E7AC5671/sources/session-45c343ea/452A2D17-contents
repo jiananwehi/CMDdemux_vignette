@@ -1,0 +1,70 @@
+# Introduction
+
+## Quick start
+
+The package can be installed from GitHub: <br>
+
+```{r eval = FALSE}
+install.packages("devtools")
+devtools::install_github("jiananwehi/CMDdemux")
+```
+
+Load the package into R with <br>
+
+```{r}
+library(CMDdemux)
+```
+
+## Method description
+
+The CMDdemux workflow includes three major steps: (1) within-cell centered log-ratio (CLR) normalization, (2) K-medoids clustering, and (3) Mahalanobis distance (MD)-based classification. <br>
+
+Step 1: Within-cell CLR normalization <br>
+This step is also referred to as local CLR normalization. First, hashtag counts of each cell are normalized by their library size. Then, the geometric mean of these normalized counts is calculated. Next, each normalized count is divided by the geometric mean and log-transformed to obtain the final CLR-normalized values. <br>
+
+Step 2: K-medoids clustering <br>
+K-medoids clustering is performed in the local CLR space. In most cases, the number of clusters (k) equals the number of hashtags, although additional clusters may occasionally be required. Core and non-core cells are defined based on their Euclidean distance to the cluster centroid: core cells have distances smaller than a defined threshold, while non-core cells have larger distances. Defining core and non-core cells prevents non-core cells from biasing the estimation of cluster-based covariance. Each cluster is then assigned to its corresponding hashtag. <br>
+
+Step 3: Mahalanobis distance-based classification <br>
+The hashtag-hashtag covariance matrix is calculated using only core cells. The Mahalanobis distance (MD) is then computed using the CLR-normalized values (from Step 1), the cluster centroids (from Step 2), and the covariance matrix. In the initial demultiplexing step, outlier cells are identified based on a threshold derived from the MD distribution. Non-outlier cells are classified as singlets and assigned to the hashtag with the minimum MD value. Outlier cells are further distinguished as negatives or doublets based on their hashtag library sizes. <br>
+
+```{r Fig1, fig.cap='Schematic workflow of CMDdemux.', out.width='100%', fig.asp=.75, fig.align='center', echo=FALSE}
+knitr::include_graphics("./figures/Fig.2.png")
+```
+
+## Hashing data types
+
+Cell hashing experiments can sometimes produce low-quality data. For high-quality data, we expect each cell to be predominantly labelled by one hashtag, and the distributions of all hashtags to be similar to each other — typically showing a peak at larger values corresponding to true signals and a smaller peak representing background noise. Uneven labelling is a common feature of low-quality cell hashing data. This type of data can be divided into weak-signal and strong-signal cases: cells may either be insufficiently labelled by hashtags (weak signals) or excessively labelled (over-strong signals). In such cases, the affected hashtags exhibit skewed distributions compared to other standard hashtags. Contamination occurs when cells are attached to multiple hashtags, resulting in intermediate signal levels for several hashtags. This typically produces a secondary peak between the true-signal and noise peaks, referred to as contamination signals. Empty droplets are not inherently low-quality data; however, if their number is large, they can distort the expected number of cell clusters in the dataset, and thus are often considered low-quality in practice. Low-input is another type of low-quality data, where cells are bound by only a limited amount of hashtag and show generally low expression levels. In this document, we aim to demonstrate how to use CMDdemux to demultiplex both high- and low-quality datasets. <br>
+
+```{r Fig2, fig.cap='A summary of hashing data type.', out.width='100%', fig.asp=.75, fig.align='center', echo=FALSE}
+knitr::include_graphics("./figures/Fig.1.png")
+```
+
+
+## Example data
+
+```{r echo=FALSE}
+data.df <- data.frame(
+  "Data" = c("Human brain", "BAL", "Vehicle mouse", "Treated mouse", "OT", "EMBRYO MULTI-Seq LMO", "EMBRYO MULTI-Seq CMO", "PDX CellPlex", "PDX Hashtag Ab", "PDX MULTI-Seq CMO", "PBMC"),
+  "Quality" = c(rep("High-quality", 3), rep("Low-quality", 8)),
+  "Number_of_hashtags" = c(8,8,3,3,4,12,12,4,4,4,8),
+  "Number_of_cells" = c(2754,24804,7403,4436,9405,9745,19494,4327,7071,4178,21522),
+  "Technology" = c("Single nucleus hashing", "TotalSeq antibodies", "TotalSeq antibodies", "TotalSeq antibodies", "TotalSeq antibodies", "MULTI-Seq lipid modified oligo (LMO)", "Custom MULTI-Seq cholesterol modified oligo (CMO)", "CellPlex", "TotalSeq antibodies", "Custom MULTI-Seq CMO", "Antibodies"),
+  "Tissue/Cell_type" = c("Human brain cortex", "Paediatric bronchoalveo- lar lavage fluid", "Vehicle treated mouse immune cells", "Ipatasertib treated mouse immune cells", "Ovarian carcinoma", "Mouse E18.5 brain", "Mouse E18.5 brain", "Nuclei from human ovarian carcinosarcoma patient-derived xenograft (PDX)", "Nuclei from human ovarian carcinosarcoma patient-derived xenograft (PDX)", "Nuclei from human ovarian carcinosarcoma patient-derived xenograft (PDX)", "Peripheral blood mononuclear cells (PBMC)"),
+  "Gene_expression_data" = c("\u2713", "\u2717", "\u2713", "\u2717 (Available upon requests)", rep("\u2713",7)),
+  "Low_quality_type" = c(rep(NA, 3), "Uneven labelling with weak signals", "Uneven labelling with strong signals", "Uneven labelling with unlabelled hash", "Contamination", "Uneven labelling with strong signals / Low input", "Low-input", "Uneven labelling with strong signals / Low input", "Empty droplets"),
+  "Publication" = c("[@gaublomme2019nuclei]", "[@howitt2023benchmarking]", "[@virassamy2023intratumoral]", "[@virassamy2023intratumoral]", "[@hippen2023performance]", rep("[@brown2024risk]", 5), "[@stoeckius2018cell]"),
+    rep("[@stoeckius2018cell]",11),
+  "Data_source" = rep("a",11)
+)
+data.df %>%
+  kable(escape = FALSE, 
+        col.names = c("Data", "Quality", "Number of hashtags", "Number of cells",
+                      "Technology", "Tissue/Cell type", "Gene expression data",
+                      "Low quality type", "Publication", "Data source")) %>%
+  kable_styling(bootstrap_options = "striped", full_width = FALSE) %>%
+  scroll_box(width = "100%", height = "400px")
+```
+
+
+

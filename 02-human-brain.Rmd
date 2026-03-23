@@ -1,0 +1,200 @@
+# (PART) High-quality data {-} 
+
+# Human brain
+
+This dataset is high-quality and comes from the publication [@gaublomme2019nuclei] using anti–nuclear pore complex antibodies. It includes 2,754 cells from 8 dorsolateral prefrontal cortex donors, 4 females and 4 males. <br> 
+
+```{r echo = FALSE}
+load("./data/human_brain/hu.hash.count.rdata")
+load("./data/human_brain/hu.gex.count.rdata")
+```
+
+The subset of hash count data is shown below: <br>
+
+```{r}
+hu.hash.count[,1:10]
+```
+
+The subset of gene expression data is shown below: <br>
+
+```{r}
+hu.gex.count[1:10,1:10]
+```
+
+## Local CLR normalization
+
+The first step of CMDdemux is to normalize the hash count data using a local CLR normalization. <br>
+
+```{r}
+hu.clr.norm <- LocalCLRNorm(hu.hash.count)
+hu.clr.norm[,1:10]
+```
+<br>
+
+The output of `LocalCLRNorm` is a normalized data matrix with rows representing hashtag samples and columns representing cells. Each entry is a normalized value. 
+<br>
+
+## K-medoids clustering
+
+Then K-medoids clustering is performed on the local CLR-normalized data. <br>
+
+```{r}
+hu.kmed.cl <- KmedCluster(hu.clr.norm)
+```
+
+We use a box plot to assess whether the chosen number of clusters is appropriate for the data. Each panel represents one hashtag. Ideally, in each panel, a single cluster should show much higher expression of the corresponding hashtag compared with the other clusters. This pattern indicates good clustering. <br>
+
+```{r fig.width=10, fig.height=6}
+CheckCLRBoxPlot(hu.clr.norm, hu.kmed.cl)
+```
+<br>
+
+The plots above show that, in each panel, each hashtag is uniquely and highly expressed in a single cluster. This indicates clear clustering and suggests that eight clusters are sufficient for this dataset. <br>
+
+Next, we examine the distribution of the Euclidean distance of each cell to its cluster centroid within each cluster. <br>
+
+```{r}
+hu.cl.dist <- EuclideanClusterDist(hu.clr.norm, hu.kmed.cl)
+```
+
+## Definition of non-core cells
+
+Core and non-core cells are determined by the `DefineNonCore` function, which requires the Euclidean distances from the output of the `EuclideanClusterDist` function and the clustering results from the output of the `KmedCluster` function. The `eu_cut_q` parameter can be examined using the `EuclideanDistPlot` function. <br>
+
+The basic idea for defining non-core cells is that non-core cells are those that have larger Euclidean distances and are farther away from their cluster centroids, whereas core cells are closer to their cluster centroids. A covariance matrix among clusters is required for computing the Mahalanobis distance, and we do not want non-core cells to bias this calculation. Therefore, non-core cells need to be defined in advance. <br>
+
+The distribution of the Euclidean distance to each cell’s cluster centroid is shown in the plot below. In the `EuclideanDistPlot` function, the length of the vector should match the number of clusters, and each element of the vector represents the cut-off for its corresponding cluster. The cut-off is shown as the red line, and users can adjust the parameter `eu_cut_q` to select different cut-offs. <br>
+
+```{r fig.width=10, fig.height=8}
+EuclideanDistPlot(hu.cl.dist, eu_cut_q = c(0.9, 0.9, 0.75, 0.92, 0.95, 0.94, 0.95, 0.92))
+```
+
+```{r}
+hu.noncore <- DefineNonCore(hu.cl.dist, hu.kmed.cl, eu_cut_q = c(0.9, 0.9, 0.75, 0.92, 0.95, 0.94, 0.95, 0.92))
+table(hu.noncore)
+```
+
+Next, we aim to check the definition of core and non-core cells to determine whether non-core cells are farther from the cluster centroids and core cells are closer to them. <br>
+
+The `CLRPlot` function requires the CLR-normalized values from `LocalCLRNorm`, the k-medoids clustering from `KmedCluster`, and the classified non-core cells from `DefineNonCore`. <br>
+
+```{r fig.width=12, fig.height=9}
+CLRPlot(hu.clr.norm, hu.kmed.cl, hu.noncore)
+```
+<br>
+
+The pairwise CLR-normalized values are shown above. Each plot clearly presents two clusters of cells along with their cluster centroids. The remaining cells are positioned toward the corners. It is evident that core cells are located around the cluster centroid, whereas non-core cells are farther away from it.
+<br>
+
+## Label clusters by sample
+
+Next, we label each cluster by its original hashtag sample. <br>
+
+The input to `LabelClusterHTO`  requires the CLR-normalized values from `LocalCLRNorm`, the k-medoids clustering from `KmedCluster`, and the classified non-core cells from `DefineNonCore`. For the `label_method` parameter, we commonly use the default option, but if the default does not work, we recommend using the alternative choice `"expression"`. <br>
+
+```{r}
+hu.cluster.assign <- LabelClusterHTO(hu.clr.norm, hu.kmed.cl, hu.noncore, label_method = "medoids")
+hu.cluster.assign
+```
+<br>
+
+The output above shows each sample and its corresponding cluster index.
+<br>
+
+## Computing the Mahalanobis distance
+
+The input to `CalculateMD` requires the CLR-normalized values from `LocalCLRNorm`, the k-medoids clustering from `KmedCluster`, the classified non-core cells from `DefineNonCore`, and the sample for each cluster from `LabelClusterHTO`. <br>
+
+```{r}
+hu.md.mat <- CalculateMD(hu.clr.norm, hu.noncore, hu.kmed.cl, hu.cluster.assign)
+hu.md.mat[,1:10]
+```
+<br>
+
+The output of `CalculateMD` is a matrix of Mahalanobis distances for each cell. Rows of the matrix correspond to hashtags, and columns correspond to cells.
+<br>
+
+## Detect outlier cells
+
+The outlier cells are defined based on the Mahalanobis distance, so it is necessary to examine the distribution of the Mahalanobis distances and determine an appropriate cut-off. <br>
+
+`MDDensPlot` is used to visualize the distribution of Mahalanobis distances. The cut-off is determined by `md_cut_q`, which specifies the quantile of the distribution and is shown in red. In general, we recommend selecting a cut-off near the tail of the distribution, although users can adjust this parameter. <br>
+
+```{r}
+MDDensPlot(hu.md.mat, md_cut_q = 0.94)
+```
+<br>
+
+Cells with Mahalanobis distances greater than the cut-off shown in the figure are defined as outliers, whereas the remaining cells are considered singlets.
+<br>
+
+`AssignOutlierDrop` requires the Mahalanobis distances from `CalculateMD` and the `md_cut_q` value from the above plot to define outlier cells. <br>
+
+```{r}
+hu.outlier.assign <- AssignOutlierDrop(hu.md.mat, md_cut_q = 0.94)
+table(hu.outlier.assign)
+```
+<br>
+
+The output of `AssignOutlierDrop` assigns each cell as either "Outlier" or "Singlet"."
+<br>
+
+## Demultiplexing
+
+To distinguish negatives and doublets from outlier cells, the distribution of hashtag (HTO) library sizes within outlier cells is visualized using `OutlierHTOPlot`. <br>
+
+```{r}
+OutlierHTOPlot(hu.hash.count, hu.outlier.assign)
+```
+<br>
+
+The distribution of HTO library sizes is bimodal. Cells with smaller HTO library sizes are likely negatives, whereas cells with larger HTO library sizes are likely doublets. The red lines in the plots above represent the modes and anti-modes of the distribution, which indicate potential cut-offs. The cut-off between negatives and doublets should be set at the anti-mode between the two peaks, which corresponds to index 2 of the red lines. <br>
+
+The final step is CMDdemux classification. Since this dataset contains gene expression data, we set `use_gex_data` to TRUE and provide the gene expression count data using the `gex.count` parameter. The `num_modes` parameter specifies the number of modes in the distribution, and `cut_no` specifies the index of the cut-off line. The appropriate number of modes and cut-off position can be determined from the `OutlierHTOPlot` above. For most high-quality datasets, the default values of `num_modes` and `cut_no` are sufficient. <br>
+
+```{r}
+hu.cmddemux.assign <- CMDdemuxClass(hu.md.mat, hu.hash.count, hu.outlier.assign, use_gex_data = TRUE, gex.count = hu.gex.count, num_modes = 3, cut_no = 2)
+head(hu.cmddemux.assign)
+```
+<br>
+
+An example of the output is shown above. <br>
+CMDdemux provides four types of outputs: <br>
+`demux_id`: the identity for each cell, determined by the sample with the minimum Mahalanobis distance for that cell. <br>
+`global_class`: classification of each cell as Singlet, Doublet, or Negative. <br>
+`demux_global_class`: singlet cells are labeled with their original sample, while negatives and doublets are labeled accordingly.<br>
+`doublet_class`: similar to `demux_global_class`, but doublets are labeled with their sample of origin. This is particularly useful for combined-hashtag experiments. 
+<br>
+
+```{r}
+table(hu.cmddemux.assign$demux_global_class)
+```
+<br>
+
+The output above shows the number of cells demultiplexed into each category.
+<br>
+
+```{r}
+
+```
+
+```{r}
+
+```
+
+```{r}
+
+```
+
+```{r}
+
+```
+
+```{r}
+
+```
+
+```{r}
+
+```
+

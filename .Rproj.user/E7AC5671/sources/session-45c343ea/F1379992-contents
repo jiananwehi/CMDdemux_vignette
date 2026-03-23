@@ -1,0 +1,20 @@
+--- 
+title: "CMDdemux: an efficient single cell demultiplexing method"
+author: "Jianan Wang"
+date: "`r Sys.Date()`"
+site: bookdown::bookdown_site
+documentclass: book
+bibliography: [book.bib, packages.bib]
+description: |
+  This is a tutorial of CMDdemux.
+link-citations: yes
+github-repo: rstudio/bookdown-demo
+---
+
+# Preface {-}
+
+This book was created to document the workflow...
+We thank everyone who contributed...
+
+
+

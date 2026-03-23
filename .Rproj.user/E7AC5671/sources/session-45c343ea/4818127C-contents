@@ -1,0 +1,87 @@
+@article{stoeckius2018cell,
+  title={Cell Hashing with barcoded antibodies enables multiplexing and doublet detection for single cell genomics},
+  author={Stoeckius, Marlon and Zheng, Shiwei and Houck-Loomis, Brian and Hao, Stephanie and Yeung, Bertrand Z and Mauck, William M and Smibert, Peter and Satija, Rahul},
+  journal={Genome biology},
+  volume={19},
+  pages={1--12},
+  year={2018},
+  publisher={Springer}
+}
+
+@article{mcginnis2019multi,
+  title={MULTI-seq: sample multiplexing for single-cell RNA sequencing using lipid-tagged indices},
+  author={McGinnis, Christopher S and Patterson, David M and Winkler, Juliane and Conrad, Daniel N and Hein, Marco Y and Srivastava, Vasudha and Hu, Jennifer L and Murrow, Lyndsay M and Weissman, Jonathan S and Werb, Zena and others},
+  journal={Nature methods},
+  volume={16},
+  number={7},
+  pages={619--626},
+  year={2019},
+  publisher={Nature Publishing Group US New York}
+}
+
+@article{guo2019celltag,
+  title={CellTag Indexing: genetic barcode-based sample multiplexing for single-cell genomics},
+  author={Guo, Chuner and Kong, Wenjun and Kamimoto, Kenji and Rivera-Gonzalez, Guillermo C and Yang, Xue and Kirita, Yuhei and Morris, Samantha A},
+  journal={Genome biology},
+  volume={20},
+  number={1},
+  pages={90},
+  year={2019},
+  publisher={Springer}
+}
+
+@article{gaublomme2019nuclei,
+  title={Nuclei multiplexing with barcoded antibodies for single-nucleus genomics},
+  author={Gaublomme, Jellert T and Li, Bo and McCabe, Cristin and Knecht, Abigail and Yang, Yiming and Drokhlyansky, Eugene and Van Wittenberghe, Nicholas and Waldman, Julia and Dionne, Danielle and Nguyen, Lan and others},
+  journal={Nature communications},
+  volume={10},
+  number={1},
+  pages={2907},
+  year={2019},
+  publisher={Nature Publishing Group UK London}
+}
+
+@article{howitt2023benchmarking,
+  title={Benchmarking single-cell hashtag oligo demultiplexing methods},
+  author={Howitt, George and Feng, Yuzhou and Tobar, Lucas and Vassiliadis, Dane and Hickey, Peter and Dawson, Mark A and Ranganathan, Sarath and Shanthikumar, Shivanthan and Neeland, Melanie and Maksimovic, Jovana and others},
+  journal={NAR Genomics and Bioinformatics},
+  volume={5},
+  number={4},
+  pages={lqad086},
+  year={2023},
+  publisher={Oxford University Press}
+}
+
+@article{virassamy2023intratumoral,
+  title={Intratumoral CD8+ T cells with a tissue-resident memory phenotype mediate local immunity and immune checkpoint responses in breast cancer},
+  author={Virassamy, Balaji and Caramia, Franco and Savas, Peter and Sant, Sneha and Wang, Jianan and Christo, Susan N and Byrne, Ann and Clarke, Kylie and Brown, Emmaline and Teo, Zhi Ling and others},
+  journal={Cancer Cell},
+  volume={41},
+  number={3},
+  pages={585--601},
+  year={2023},
+  publisher={Elsevier}
+}
+
+@article{hippen2023performance,
+  title={Performance of computational algorithms to deconvolve heterogeneous bulk ovarian tumor tissue depends on experimental factors},
+  author={Hippen, Ariel A and Omran, Dalia K and Weber, Lukas M and Jung, Euihye and Drapkin, Ronny and Doherty, Jennifer A and Hicks, Stephanie C and Greene, Casey S},
+  journal={Genome biology},
+  volume={24},
+  number={1},
+  pages={239},
+  year={2023},
+  publisher={Springer}
+}
+
+@article{brown2024risk,
+  title={A risk-reward examination of sample multiplexing reagents for single cell RNA-Seq},
+  author={Brown, Daniel V and Anttila, Casey JA and Ling, Ling and Grave, Patrick and Baldwin, Tracey M and Munnings, Ryan and Farchione, Anthony J and Bryant, Vanessa L and Dunstone, Amelia and Biben, Christine and others},
+  journal={Genomics},
+  volume={116},
+  number={2},
+  pages={110793},
+  year={2024},
+  publisher={Elsevier}
+}
+

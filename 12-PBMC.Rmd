@@ -1,0 +1,221 @@
+# PBMC
+
+This dataset [@stoeckius2018cell] includes 21,522 peripheral blood mononuclear cells (PBMCs) from eight human donors, which were labelled with antibody oligos. The quality of this dataset is high, and many methods use it as an example dataset to demonstrate their approaches. However, it contains many more empty droplets than other datasets, which poses challenges for clustering. Therefore, I include it here as a low-quality example. <br>
+
+```{r echo = FALSE}
+load("./data/PBMC/pbmc.hash.count.rdata")
+pbmc.gex.count <- readRDS("./data/PBMC/pbmc_umi_mtx.rds")
+load("./data/PBMC/pbmc.kmed.cl1.rdata")
+load("./data/PBMC/pbmc.kmed.cl2.rdata")
+```
+
+The subset of hash count data is shown below: <br>
+
+```{r}
+pbmc.hash.count[,1:10]
+```
+
+The subset of gene expression data is shown below: <br>
+
+```{r}
+pbmc.gex.count[1:10,1:10]
+```
+
+## Local CLR normalization
+
+The first step of CMDdemux is to normalize the hash count data using a local CLR normalization. <br>
+
+```{r}
+pbmc.clr.norm <- LocalCLRNorm(pbmc.hash.count)
+pbmc.clr.norm[,1:10]
+```
+<br>
+
+The output of `LocalCLRNorm` is a normalized data matrix with rows representing hashtag samples and columns representing cells. Each entry is a normalized value. 
+<br>
+
+## K-medoids clustering
+
+The local CLR-normalized values are used here for K-medoids clustering. Since this dataset has eight donors, the default parameters are initially applied, which divide the cells into eight clusters. <br>
+
+Note: Since the dataset includes many cells, clustering can be time-consuming for large datasets. To save time, users can set the <span style="color: red;">`fast_mode`</span> parameter to <span style="color: red;">TRUE</span>. The <span style="color: red;">`prop`</span> parameter can also be adjusted to determine the proportion of cells used in clustering.
+
+```{r eval = FALSE}
+pbmc.kmed.cl1 <- KmedCluster(pbmc.clr.norm)
+```
+
+We use a boxplot to check whether the number of clusters is appropriate for clustering. An ideal result is that one box should be significantly higher than the other boxes in each panel. <br>
+
+```{r fig.width=12, fig.height=6}
+CheckCLRBoxPlot(pbmc.clr.norm, pbmc.kmed.cl1)
+```
+<br>
+
+With 8 clusters, the expression of HTO-G in cluster 1 is not high enough compared to the other clusters. Therefore, we tried adding one more cluster in the next step. In the new round of clustering, the `optional` parameter is set to TRUE so that the optional workflow is performed to obtain more clusters, and we start by adding one extra cluster, which corresponds to the default value of `extra_cluster`. <br>
+
+```{r eval = FALSE}
+pbmc.kmed.cl2 <- KmedCluster(pbmc.clr.norm, optional = TRUE)
+```
+
+```{r fig.width=12, fig.height=6}
+CheckCLRBoxPlot(pbmc.clr.norm, pbmc.kmed.cl2)
+```
+<br>
+
+Compared to 8 clusters, 9 clusters better represent the data from different donors, and HTO-G is highly expressed in one cluster this time. <br>
+
+We use the following function to determine the optimal number of clusters to apply. Specifically, we calculate the CLR difference of the medians between 8 and 9 clusters for the maximum box in each HTO, and then select the HTO with the highest CLR difference. If this maximum CLR difference is greater than the cutoff (1), more clusters should be chosen. <br>
+
+```{r}
+ExamineClusterNumber(pbmc.clr.norm, pbmc.kmed.cl1, pbmc.kmed.cl2)
+```
+<br>
+
+In this case, the median of cluster 1 in HTO-G for 8 clusters is 2.81, while the median of cluster 7 in HTO-G for 9 clusters is 3.88. Their difference is 1.07, which is larger than the default cutoff of 1, indicating that 9 clusters are better for this dataset. <br>
+
+Next, the Euclidean distance between cells and their corresponding cluster centroid within each cluster is calculated using `EuclideanClusterDist`. <br>
+
+```{r}
+pbmc.cl.dist <- EuclideanClusterDist(pbmc.clr.norm, pbmc.kmed.cl2)
+```
+
+## Definition of non-core cells
+
+Core cells are defined as cells that are closer to their cluster centroids, while non-core cells are those that are farther away from the cluster centroid. The cut-off between core and non-core cells can be determined using `EuclideanDistPlot`, which visualizes the cut-off based on the quantile of the distribution via the `eu_cut_q` parameter, shown as the red line in the plot. Each value in the `eu_cut_q` parameter corresponds to a cut-off for a cluster. <br>
+
+```{r fig.width=10, fig.height=9}
+EuclideanDistPlot(pbmc.cl.dist, eu_cut_q = c(0.7, 0.7, 0.8, 0.73, 0.65, 0.9, 0.72, 0.67, 0.67))
+```
+<br>
+
+The Euclidean distances of each cluster are right-skewed, and the cut-off is set at the tail of each distribution. <br>
+
+Core and non-core cells are then classified using `DefineNonCore`, with `eu_cut_q` determined from the above plots. Since an optional extra cluster was added during the k-medoids clustering step, the optional parameter should be set to TRUE, and `clr.norm` should be supplied from the output of `LocalCLRNorm`. <br>
+
+```{r}
+pbmc.noncore <- DefineNonCore(pbmc.cl.dist, pbmc.kmed.cl2, eu_cut_q = c(0.7, 0.7, 0.8, 0.73, 0.65, 0.9, 0.72, 0.67, 0.67), optional = TRUE, clr.norm = pbmc.clr.norm)
+table(pbmc.noncore)
+```
+
+<br>
+
+Core cells are labelled by their clusters, and non-core cells are directly labelled as “non-core.” <br>
+
+The definition of core and non-core cells is further examined using `CLRPlot`. <br>
+
+```{r fig.width=13, fig.height=10}
+CLRPlot(pbmc.clr.norm, pbmc.kmed.cl2, pbmc.noncore)
+```
+<br>
+
+The pairwise local CLR-normalized values are shown in the above plots. Each plot clearly demonstrates two clusters, with other clusters appearing in the corners. Cluster centroids are indicated by cross symbols. Core cells cluster around the centroids, whereas non-core cells lie at the edges of the clusters. <br>
+
+## Label clusters by sample
+
+Each cluster will be labelled with its original sample, and here we use the default medoid-based labelling method. <br>
+
+```{r}
+pbmc.cluster.assign <- LabelClusterHTO(pbmc.clr.norm, pbmc.kmed.cl2, pbmc.noncore, label_method = "medoids")
+pbmc.cluster.assign
+```
+<br>
+
+The results show each sample and its corresponding cluster index. For example, cluster 2 corresponds to the HTO-C sample. Cluster 1 does not correspond to any sample, and its cells are non-core cells.
+<br>
+
+## Computing the Mahalanobis distance
+
+Using the local CLR-normalized values from `LocalCLRNorm`, the non-core cell classifications from `DefineNonCore`, the k-medoids clustering from `KmedCluster`, and the cluster labelling from `LabelClusterHTO`, the Mahalanobis distance for each single cell can be calculated using `CalculateMD`. <br>
+
+```{r}
+pbmc.md.mat <- CalculateMD(pbmc.clr.norm, pbmc.noncore, pbmc.kmed.cl2, pbmc.cluster.assign)
+pbmc.md.mat[,1:10]
+```
+<br>
+
+The output is a Mahalanobis distance matrix with rows representing hashtag samples and columns representing cells. Each entry indicates the Mahalanobis distance of a cell to a given hashtag sample.
+<br>
+
+## Detect outlier cells
+
+Outlier cells, including negatives and doublets, are defined based on the distribution of the minimum Mahalanobis distance across all cells, which can be visualized using `MDDensPlot`. The cut-off in the plot is determined by the `md_cut_q` parameter, which specifies the quantile of the distribution and is shown as the red line. Users are encouraged to adjust the cut-off through the `md_cut_q` parameter. <br>
+
+```{r}
+MDDensPlot(pbmc.md.mat, md_cut_q = 0.72)
+```
+<br>
+
+It is clear that the Mahalanobis distance is bimodally distributed: the peak with the smaller Mahalanobis distance corresponds to singlets, while the peak with the larger Mahalanobis distance corresponds to outlier cells. Therefore, the cut-off should be set at the anti-mode of the distribution. <br>
+
+Outlier cells are then defined using `AssignOutlierDrop` according to the cut-off selected from the plot. <br>
+
+```{r}
+pbmc.outlier.assign <- AssignOutlierDrop(pbmc.md.mat, md_cut_q = 0.72)
+table(pbmc.outlier.assign)
+```
+<br>
+
+In this step, cells are labelled as either outliers or singlets. <br> 
+
+## Demultiplexing
+
+The HTO library sizes are used to further distinguish negatives and doublets among the outlier cells. The distribution of HTO library sizes can be visualized using `OutlierHTOPlot`. The possible cut-offs corresponding to the modes and anti-modes are shown as red lines in the plot. The rest of the parameters are set as default values. <br>
+
+```{r}
+OutlierHTOPlot(pbmc.hash.count, pbmc.outlier.assign)
+```
+<br>
+
+The distribution of HTO library sizes across outlier cells is classically bimodal, with a peak of smaller HTO library sizes corresponding to negatives and a peak of larger HTO library sizes corresponding to doublets. The cut-off should be set at the anti-mode of the distribution, which is line 2. <br>
+
+In the final step of demultiplexing, the Mahalanobis distance from `CalculateMD`, the original hashtag count matrix, the outlier classifications from `AssignOutlierDrop`, the gene expression data, and the selected HTO library size cut-off from the above plot are applied. Since optional clustering was applied to this dataset with extra clusters, `optional` is set to TRUE. K-medoids clustering from `KmedCluster` and the sample-label assignment from `LabelClusterHTO` are then applied to obtain the final demultiplexing results. <br>
+
+```{r}
+pbmc.cmddemux.assign <- CMDdemuxClass(pbmc.md.mat, pbmc.hash.count, pbmc.outlier.assign, use_gex_data = TRUE, gex.count = pbmc.gex.count, num_modes = 3, cut_no = 2, optional = TRUE, kmed.cl = pbmc.kmed.cl2, cluster.assign = pbmc.cluster.assign)
+head(pbmc.cmddemux.assign)
+```
+<br>
+
+CMDdemux provides four types of outputs: <br>
+`demux_id`: the identity for each cell, determined by the sample with the minimum Mahalanobis distance for that cell. <br>
+`global_class`: classification of each cell as Singlet, Doublet, or Negative. <br>
+`demux_global_class`: singlet cells are labeled with their original sample, while negatives and doublets are labeled accordingly.<br>
+`doublet_class`: similar to `demux_global_class`, but doublets are labeled with their sample of origin. This is particularly useful for combined-hashtag experiments. <br>
+
+```{r}
+table(pbmc.cmddemux.assign$demux_global_class)
+```
+<br>
+
+The output above shows the number of cells demultiplexed into each category.
+<br>
+
+```{r}
+
+```
+
+```{r}
+
+```
+
+```{r}
+
+```
+
+```{r}
+
+```
+
+```{r}
+
+```
+
+```{r}
+
+```
+
+```{r}
+
+```
+
+
